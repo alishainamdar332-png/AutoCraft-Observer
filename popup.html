@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoCraft Observer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink:          #182033;
+      --muted:        #68738a;
+      --line:         #e7eaf1;
+      --surface:      #ffffff;
+      --wash:         #f6f8fc;
+      --purple:       #635bff;
+      --purple-dark:  #4d45d4;
+      --green:        #168463;
+      --green-wash:   #e9f8f1;
+      --red:          #bf4050;
+      --red-wash:     #fff0f1;
+      --amber:        #b06b00;
+      --amber-wash:   #fff7df;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      width: 390px;
+      min-height: 560px;
+      margin: 0;
+      padding: 18px;
+      color: var(--ink);
+      background: var(--wash);
+      font: 13px/1.45 Inter, ui-sans-serif, system-ui, -apple-system,
+            BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 20px; letter-spacing: -0.03em; }
+    h2 { font-size: 15px; }
+    button, input { font: inherit; }
+
+    /* ── Buttons ─────────────────────────────────────────────────── */
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 750;
+      transition: transform .15s ease, opacity .15s ease, background .15s ease;
+    }
+    button:hover  { transform: translateY(-1px); }
+    button:disabled { cursor: wait; opacity: .65; transform: none; }
+
+    .primary { color: white; background: var(--purple); }
+    .primary:hover { background: var(--purple-dark); }
+    .quiet   { color: var(--ink); background: #edf0f6; }
+    .danger  { color: white; background: #d44d5c; }
+    .outline { color: var(--purple-dark); background: white; border: 1px solid #cfd0ff; }
+
+    /* ── Top bar ─────────────────────────────────────────────────── */
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .brand  { display: flex; align-items: center; gap: 9px; }
+    .brand-mark {
+      display: grid; place-items: center;
+      width: 31px; height: 31px;
+      color: white; border-radius: 9px;
+      background: linear-gradient(135deg, #7e75ff, #5148dd);
+      font-size: 16px;
+    }
+    .eyebrow {
+      color: var(--muted); font-size: 11px; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+
+    /* ── Status pill ─────────────────────────────────────────────── */
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 8px; border-radius: 99px;
+      color: var(--muted); background: #edf0f6;
+      font-size: 11px; font-weight: 700;
+    }
+    .status-pill.live { color: var(--green); background: var(--green-wash); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #aab2c2; }
+    .live .dot { background: #20a879; box-shadow: 0 0 0 3px #c9f0df; }
+
+    /* ── Cards ───────────────────────────────────────────────────── */
+    .hero, .card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgba(28,37,64,.04);
+    }
+    .hero {
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #f4f1ff 100%);
+    }
+    .hero p { margin-top: 5px; color: var(--muted); }
+    .hero .primary { margin-top: 14px; }
+
+    /* ── Section title ───────────────────────────────────────────── */
+    .section-title {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 14px 1px 8px;
+    }
+    .section-title span { color: var(--muted); font-size: 11px; }
+
+    /* ── Timeline ────────────────────────────────────────────────── */
+    #timeline { max-height: 214px; overflow-y: auto; }
+    .empty { padding: 22px 10px; color: var(--muted); text-align: center; }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 10px; }
+    .metric { padding: 9px 8px; border-radius: 10px; background: #f7f8fb; text-align: center; }
+    .metric strong { display: block; font-size: 17px; }
+    .metric span   { color: var(--muted); font-size: 10px; }
+
+    .action { padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .action:last-child { border-bottom: 0; }
+    .action-head { display: flex; justify-content: space-between; gap: 8px; }
+    .action-type { font-weight: 800; }
+    .action-domain { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .action-detail { overflow: hidden; margin-top: 3px; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ── Pattern card ────────────────────────────────────────────── */
+    .pattern {
+      margin-top: 10px;
+      border: 1px solid #d8d6ff;
+      border-radius: 13px;
+      padding: 14px;
+      background: #f7f6ff;
+    }
+    .pattern-title { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; color: var(--purple-dark); font-weight: 850; }
+    .flow  { margin: 10px 0; color: var(--ink); font-size: 12px; font-weight: 800; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .chip  { padding: 4px 7px; border-radius: 7px; color: #4b5369; background: white; font-size: 10px; font-weight: 700; }
+    .confidence { display: flex; justify-content: space-between; margin-top: 10px; color: var(--muted); font-size: 11px; }
+    .confidence strong { color: var(--green); }
+
+    /* ── Manual build banner ─────────────────────────────────────── */
+    #buildManual {
+      margin-top: 10px;
+      color: var(--purple-dark);
+      background: white;
+      border: 1px dashed #cfd0ff;
+    }
+
+    /* ── Tool card ───────────────────────────────────────────────── */
+    .tool-card { border-color: #cce9de; margin-top: 12px; }
+    .tool-name { margin-bottom: 3px; font-size: 16px; font-weight: 850; }
+    .tool-meta { color: var(--muted); font-size: 11px; }
+
+    label { display: block; margin: 14px 0 5px; font-weight: 750; }
+    input[type="text"] {
+      width: 100%; padding: 10px 11px;
+      border: 1px solid #d9deea; border-radius: 9px;
+      outline: none; background: white; color: var(--ink);
+    }
+    input[type="text"]:focus { border-color: var(--purple); box-shadow: 0 0 0 3px #e4e2ff; }
+
+    .site-list { margin: 13px 0; padding: 0; list-style: none; }
+    .site-list li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+    .check { color: var(--green); font-weight: 900; }
+
+    /* ── Result card ─────────────────────────────────────────────── */
+    .result { margin-top: 13px; padding: 11px; border-radius: 10px; background: #f7f8fb; }
+    .result-row {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 5px 0; border-bottom: 1px solid var(--line);
+    }
+    .result-row:last-child { border-bottom: 0; }
+    .result-row small { color: var(--muted); }
+    .lowest {
+      margin-top: 8px; padding: 8px; border-radius: 8px;
+      color: #126449; background: var(--green-wash); font-weight: 800;
+    }
+    .error {
+      margin-top: 6px; padding: 8px 10px; border-radius: 8px;
+      color: #8d2734; background: var(--red-wash);
+      font-size: 11px; word-break: break-word;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────── */
+    .footer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .footer-actions button { margin: 0; padding: 9px; font-size: 11px; }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .actions button { margin: 0; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Top bar ──────────────────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <div>
+        <div class="eyebrow">AutoCraft</div>
+        <h1>Observer</h1>
+      </div>
+    </div>
+    <div id="status" class="status-pill">
+      <span class="dot"></span>
+      <span>Ready</span>
+    </div>
+  </header>
+
+  <!-- ── Idle / live hero cards ───────────────────────────────────────────── -->
+  <section id="workspaceCard" class="hero">
+    <h2>What are you working on?</h2>
+    <p>Observe a repeated browser task. AutoCraft records every action and builds a replayable tool.</p>
+    <button id="start" class="primary">Start Observation</button>
+  </section>
+
+  <section id="liveCard" class="hero hidden">
+    <h2>Live observation</h2>
+    <p>Use the browser normally. Every click, input, and navigation is being recorded.</p>
+    <button id="stop" class="danger">Stop Observation</button>
+  </section>
+
+  <!-- ── Timeline ─────────────────────────────────────────────────────────── -->
+  <div class="section-title">
+    <h2>Observation timeline</h2>
+    <span id="actionCount">0 actions</span>
+  </div>
+  <section id="timeline" class="card">
+    <div class="empty">Start an observation to capture your first workflow.</div>
+  </section>
+
+  <!-- ── Auto-detected pattern card ──────────────────────────────────────── -->
+  <section id="patternCard" class="pattern hidden"></section>
+
+  <!-- ── Manual build fallback (shown when no pattern was auto-detected) ─── -->
+  <button id="buildManual" class="hidden">＋ Build Tool from current recording</button>
+
+  <!-- ── Temporary tool card ──────────────────────────────────────────────── -->
+  <section id="toolCard" class="card tool-card hidden">
+    <div class="eyebrow">Temporary tool</div>
+    <div id="toolName" class="tool-name"></div>
+    <div id="toolMeta" class="tool-meta"></div>
+
+    <!-- inputRow is hidden for workflows that have no INPUT/SEARCH actions -->
+    <div id="inputRow">
+      <label for="productInput">Search / input value</label>
+      <input id="productInput" type="text" autocomplete="off" placeholder="e.g. laptop">
+    </div>
+
+    <ul id="siteList" class="site-list"></ul>
+
+    <button id="executeTool" class="primary">Execute Tool</button>
+
+    <div id="resultCard" class="result hidden"></div>
+
+    <button id="destroyTool" class="outline" style="margin-top:10px">Destroy Temporary Tool</button>
+  </section>
+
+  <!-- ── Footer buttons ───────────────────────────────────────────────────── -->
+  <div class="footer-actions">
+    <button id="clear" class="quiet">Clear Timeline</button>
+    <button id="close" class="quiet">Close</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
